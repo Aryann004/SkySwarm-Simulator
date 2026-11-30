@@ -42,7 +42,7 @@ A desktop app for simulating a fleet of drones in a 3D world. The drones fly to 
 - Models limited radio range and lost packets between neighbors
 - Keeps drones inside the world boundaries
 - Saves every step to `Positions.csv` and a final summary to `Metrics.txt`
-- Added a "Show flight trails" option that draws a fading path behind each drone
+- A "Show flight trails" option that draws a fading path behind each drone
 
 ### The interface
 
@@ -134,6 +134,7 @@ SkySwarm-Simulator/
 - Updated the FXML to JavaFX 21 to match the dependency version and remove the startup warning
 - Added the Maven wrapper configuration (`.mvn/wrapper`) so the project builds on a fresh machine
 - Set the default fleet to 8 drones and a 120 s run in `simulation.properties`
+- - Added a "Show flight trails" option that draws a fading path behind each drone
 - Removed build output and generated files from the repo and added a `.gitignore`
 - Removed an unused image from `Drone Resources`
 - Wrote a new README with my own screenshots and Windows run instructions
