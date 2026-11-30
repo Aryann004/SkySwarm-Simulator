@@ -123,10 +123,15 @@ SkySwarm-Simulator/
 
 ## What I changed
 
-<!-- Fill this in with your own work, for example: -->
-<!-- - Renamed the project, packages, and classes -->
-<!-- - Changed the default fleet size and run time -->
-<!-- - Added: ... -->
+- Renamed the project to SkySwarm Simulator, including the packages (`SwarmEngine`, `SwarmDashboard`), the main classes (`SwarmMain`, `SwarmApp`, `SwarmDashboardController`), the FXML file, and the Maven project details
+- Fixed the Maven `mainClass` setting so the app starts with `mvnw javafx:run`
+- Updated the FXML to JavaFX 21 to match the dependency version and remove the startup warning
+- Added the Maven wrapper configuration (`.mvn/wrapper`) so the project builds on a fresh machine
+- Set the default fleet to 8 drones and a 120 s run in `simulation.properties`
+- Removed build output and generated files from the repo and added a `.gitignore`
+- Removed an unused image from `Drone Resources`
+- Wrote a new README with my own screenshots and Windows run instructions
+- Built and tested on Windows with JDK 21
 
 ---
 
