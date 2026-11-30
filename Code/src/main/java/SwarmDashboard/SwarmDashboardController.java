@@ -1,14 +1,46 @@
 package SwarmDashboard;
 
-import SwarmEngine.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Random;
+import java.util.Set;
+
+import SwarmEngine.CollisionAvoidance;
+import SwarmEngine.CommunicationModule;
+import SwarmEngine.Controller;
+import SwarmEngine.Drone;
+import SwarmEngine.Environment;
+import SwarmEngine.FormationManager;
+import SwarmEngine.Logger;
+import SwarmEngine.Matrix3D;
+import SwarmEngine.Simulator;
+import SwarmEngine.Vector3;
 import javafx.animation.AnimationTimer;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.control.*;
-import javafx.scene.image.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.ScrollEvent;
@@ -16,9 +48,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.FileChooser;
-
-import java.io.*;
-import java.util.*;
 
 public class SwarmDashboardController {
 
@@ -44,6 +73,10 @@ public class SwarmDashboardController {
     @FXML private CheckBox labelsCheck;
     @FXML private CheckBox linksCheck;
     @FXML private CheckBox sprayCheck;
+    @FXML private CheckBox trailsCheck;
+private final Map<Integer, ArrayDeque<double[]>> trails = new HashMap<>();
+private static final int MAX_TRAIL_POINTS = 300;
+private int trailTick = 0;
     @FXML private Label followLabel;
 
     // ===== SIM (Right) =====
@@ -873,6 +906,8 @@ public class SwarmDashboardController {
         updateFollowLabel();
 
         if (simulator != null) simulator.reset();
+        trails.clear();
+        trailTick = 0;
         if (statusLabel != null) statusLabel.setText("Reset done.");
         renderSim();
     }
@@ -886,6 +921,8 @@ public class SwarmDashboardController {
         metricsWritten = false;
 
         drones.clear();
+        trails.clear();
+        trailTick = 0;
         mainTarget = null;
         formationRadius = 0;
         perDroneTargetsMode = false;
@@ -967,6 +1004,7 @@ public class SwarmDashboardController {
     private void stepSimulationOnce() {
         try {
             simulator.step();
+            recordTrails();
         } catch (Exception ex) {
             running = false;
             if (statusLabel != null) statusLabel.setText("Simulation error: " + ex.getMessage());
@@ -987,7 +1025,7 @@ public class SwarmDashboardController {
         if (linksCheck != null && linksCheck.isSelected()) drawNeighborLinks(g);
 
         drawTargets(g);
-
+        if (trailsCheck != null && trailsCheck.isSelected()) drawTrails(g);
         for (Drone d : drones) drawDrone(g, d);
 
         // HUD
@@ -1000,6 +1038,39 @@ public class SwarmDashboardController {
         String followTxt = (followEnabled && followedDroneId != null) ? ("Follow: Drone " + followedDroneId) : "Follow: OFF";
         g.fillText(followTxt, 12, 36);
     }
+
+    private void recordTrails() {
+    if (++trailTick % 10 != 0) return;   // one point every 10 steps
+    for (Drone d : drones) {
+        Vector3 p = d.getPosition();
+        ArrayDeque<double[]> q = trails.computeIfAbsent(d.getId(), k -> new ArrayDeque<>());
+        q.addLast(new double[]{p.x, p.y, p.z});
+        if (q.size() > MAX_TRAIL_POINTS) q.removeFirst();
+    }
+}
+
+private void drawTrails(GraphicsContext g) {
+    double tilt = (tiltSlider != null) ? tiltSlider.getValue() : 0.55;
+    g.setLineWidth(2);
+    for (Drone d : drones) {
+        ArrayDeque<double[]> q = trails.get(d.getId());
+        if (q == null || q.size() < 2) continue;
+        Color base = pickColor(d.getId());
+        double[] prev = null;
+        int i = 0, n = q.size();
+        for (double[] pt : q) {
+            if (prev != null) {
+                double fade = (double) i / n;   // older points are fainter
+                g.setStroke(Color.color(base.getRed(), base.getGreen(), base.getBlue(), 0.1 + 0.6 * fade));
+                g.strokeLine(
+                    worldToScreenX(prev[0]), worldToScreenY(prev[1]) - prev[2] * tilt * zoom * 0.035,
+                    worldToScreenX(pt[0]),   worldToScreenY(pt[1])   - pt[2]   * tilt * zoom * 0.035);
+            }
+            prev = pt;
+            i++;
+        }
+    }
+}
 
     private void drawGrid(GraphicsContext g, double W, double H) {
         g.setGlobalAlpha(1.0);

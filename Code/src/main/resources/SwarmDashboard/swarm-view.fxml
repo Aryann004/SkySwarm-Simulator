@@ -75,6 +75,7 @@
                             <CheckBox fx:id="labelsCheck" selected="true" style="-fx-text-fill:#e2e8f0;" text="Show drone labels" />
                             <CheckBox fx:id="linksCheck" selected="false" style="-fx-text-fill:#e2e8f0;" text="Show neighbor links" />
                             <CheckBox fx:id="sprayCheck" selected="true" style="-fx-text-fill:#e2e8f0;" text="Show water spray" />
+                            <CheckBox fx:id="trailsCheck" selected="false" style="-fx-text-fill:#e2e8f0;" text="Show flight trails" />
 
                             <Button onAction="#resetCamera" style="-fx-background-color:#334155; -fx-text-fill:white;" text="Reset Camera" />
 

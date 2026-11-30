@@ -28,6 +28,10 @@ A desktop app for simulating a fleet of drones in a 3D world. The drones fly to 
 
 ![Simulation finished](screenshots/05-simulation-finished.png)
 
+**Flight trails**: a fading path behind each drone (t = 10 s)
+
+![Flight trails](screenshots/06-flight-trails.png)
+
 ---
 
 ## What it does
@@ -38,6 +42,7 @@ A desktop app for simulating a fleet of drones in a 3D world. The drones fly to 
 - Models limited radio range and lost packets between neighbors
 - Keeps drones inside the world boundaries
 - Saves every step to `Positions.csv` and a final summary to `Metrics.txt`
+- Added a "Show flight trails" option that draws a fading path behind each drone
 
 ### The interface
 
@@ -46,6 +51,7 @@ A desktop app for simulating a fleet of drones in a 3D world. The drones fly to 
 - Random or zero starting positions
 - Click a drone to follow it, drag to pan, scroll to zoom
 - Switch on or off the grid, drone labels, neighbor links, and the water spray
+- Show flight trails to see the path each drone has flown
 - Choose your own drone and background images
 - Load simulation settings from a file
 
